@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Throughput Study — Devonshire Veterinary Clinic</title>
+<style>
+:root{
+  color-scheme: light;
+  --page:#ffffff; --surface:#ffffff; --band:#f5f4f1;
+  --ink:#111111; --ink2:#4a4945; --muted:#77756f;
+  --grid:#e4e2dc; --rule:#111111; --border:rgba(17,17,17,0.13);
+  --accent:#A6192E;
+  --s1:#2a78d6; --good:#0ca30c; --warning:#e5a413; --critical:#d03b3b;
+  --seq250:#86b6ef; --seq450:#2a78d6; --seq600:#184f95;
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --page:#121211; --surface:#121211; --band:#1d1d1b;
+  --ink:#ffffff; --ink2:#c9c8c1; --muted:#8e8c85;
+  --grid:#2c2c2a; --rule:#e8e6e0; --border:rgba(255,255,255,0.14);
+  --accent:#f07a86;
+  --s1:#3987e5; --good:#0ca30c; --warning:#fab219; --critical:#e66767;
+  --seq250:#1c5cab; --seq450:#3987e5; --seq600:#86b6ef;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --page:#121211; --surface:#121211; --band:#1d1d1b;
+    --ink:#ffffff; --ink2:#c9c8c1; --muted:#8e8c85;
+    --grid:#2c2c2a; --rule:#e8e6e0; --border:rgba(255,255,255,0.14);
+    --accent:#f07a86;
+    --s1:#3987e5; --good:#0ca30c; --warning:#fab219; --critical:#e66767;
+    --seq250:#1c5cab; --seq450:#3987e5; --seq600:#86b6ef;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.55}
+.serif{font-family:Georgia,"Iowan Old Style","Times New Roman",serif}
+.wrap{max-width:940px;margin:0 auto;padding:42px 28px 80px}
+
+.brandrow{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+.brand{font-size:12px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+.brand em{font-style:normal;color:var(--accent)}
+.themebtn{background:transparent;border:1px solid var(--border);color:var(--ink2);border-radius:2px;
+  padding:6px 11px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.themebtn:hover{color:var(--ink);border-color:var(--ink2)}
+.masthead{border-bottom:3px solid var(--rule);padding-bottom:16px}
+.dateline{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+h1{font-size:38px;line-height:1.12;margin:0 0 14px;letter-spacing:-0.015em;font-weight:400}
+.standfirst{font-size:16.5px;line-height:1.6;color:var(--ink2);margin:0;max-width:70ch}
+.byline{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:11.5px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* KPI bridge */
+.bridge{margin:34px 0 8px}
+.bridge h2{font-size:22px;margin:0 0 6px}
+.bridge .lede{font-size:13.5px;color:var(--ink2);margin:0 0 20px;max-width:76ch}
+.kpi{display:grid;grid-template-columns:150px 96px 1fr;gap:14px;align-items:start;
+  padding:13px 0;border-top:1px solid var(--grid)}
+.kpi:last-child{border-bottom:1px solid var(--grid)}
+.kpi .m{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.3}
+.kpi .m span{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.kpi .v{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi .v small{display:block;font-weight:400;font-size:10px;letter-spacing:.09em;
+  text-transform:uppercase;margin-top:3px}
+.kpi .why{font-size:13px;color:var(--ink2);line-height:1.52}
+.kpi .why a{color:var(--accent);text-decoration:none;border-bottom:1px solid currentColor;font-weight:600}
+.dn{color:var(--critical)} .up{color:var(--good)} .flat{color:var(--muted)}
+.cov{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  padding:2px 6px;border:1px solid currentColor;white-space:nowrap;display:inline-block;margin-bottom:5px}
+.cov.yes{color:var(--accent)} .cov.part{color:var(--muted)} .cov.no{color:var(--muted)}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:34px 0 32px;
+  padding:12px 0;border-top:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+.flabel{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:6px}
+.chip{background:transparent;border:1px solid var(--border);color:var(--ink2);border-radius:2px;
+  padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.chip:hover{color:var(--ink);border-color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--page);font-weight:600}
+.spacer{flex:1}
+.count{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:0;
+  margin-bottom:40px;border-top:1px solid var(--grid)}
+@media (min-width:820px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{padding:15px 18px 17px 0;border-bottom:1px solid var(--grid)}
+.tile.mk{padding-left:13px;border-left:3px solid transparent}
+.tile .lab{font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;min-height:2.2em}
+.tile .val{font-size:33px;font-weight:400;line-height:1;letter-spacing:-0.02em}
+.tile .note{font-size:12px;color:var(--ink2);margin-top:8px;line-height:1.45}
+
+section.chart{padding:0 0 32px;margin-bottom:32px;border-bottom:1px solid var(--grid)}
+.kicker{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  font-weight:700;margin-bottom:8px}
+.kicker .sep{color:var(--muted);font-weight:400}
+h2{font-size:23px;line-height:1.24;margin:0 0 9px;font-weight:400;letter-spacing:-0.01em;max-width:38ch}
+.desc{font-size:13.5px;color:var(--ink2);margin:0 0 20px;max-width:76ch}
+
+.reading{margin-top:22px;padding:15px 0 0;border-top:2px solid var(--rule);max-width:84ch}
+.reading .rl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  font-weight:700;margin-bottom:8px}
+.reading p{margin:0 0 10px;font-size:14.5px;line-height:1.62}
+.reading p:last-child{margin-bottom:0}
+.reading .caveat{font-size:12.5px;color:var(--muted);line-height:1.55}
+.filternote{display:none;margin-top:20px;padding:11px 13px;background:var(--band);
+  font-size:12.5px;color:var(--ink2);border-left:3px solid var(--accent)}
+body.filtered .reading{display:none}
+body.filtered .filternote{display:block}
+
+.legend{display:flex;gap:15px;flex-wrap:wrap;margin-bottom:14px}
+.lg{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink2)}
+.sw{width:10px;height:10px;flex:none}
+.rows{display:flex;flex-direction:column;gap:11px}
+.row{display:grid;grid-template-columns:158px 1fr 64px;gap:12px;align-items:center}
+.rname{font-size:12.5px;color:var(--ink2);text-align:right;line-height:1.25}
+.track{position:relative;height:18px;display:flex;background:var(--grid)}
+.seg{height:100%;cursor:default;box-shadow:0 0 0 1px var(--surface) inset}
+.rval{font-size:12.5px;font-variant-numeric:tabular-nums;font-weight:700}
+.rval small{color:var(--muted);font-weight:400;font-size:11px}
+.bar-simple{height:18px;background:var(--s1);min-width:2px}
+.funnel{display:flex;flex-direction:column;gap:11px}
+.fstep{display:grid;gap:5px}
+.fbar{height:32px;display:flex;align-items:center;padding:0 12px;font-size:13px;
+  font-weight:700;color:#fff;min-width:56px;font-variant-numeric:tabular-nums}
+.fcap{font-size:12.5px;color:var(--ink2)}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.1em;
+  padding:0 10px 7px 0;border-bottom:2px solid var(--rule);white-space:nowrap}
+td{padding:8px 10px 8px 0;border-bottom:1px solid var(--grid);color:var(--ink2);vertical-align:top}
+td.n{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700;text-align:right}
+th.n{text-align:right}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.pill .dot{width:7px;height:7px;flex:none}
+.p-def{color:#8a6100} .p-dec{color:var(--critical)}
+:root[data-theme="dark"] .p-def{color:var(--warning)}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .p-def{color:var(--warning)}}
+.scroll{max-height:430px;overflow-y:auto;padding-right:6px}
+.quote{color:var(--ink2);font-style:italic}
+.tag{font-size:11px;color:var(--muted);white-space:nowrap}
+
+.bottomline{margin-top:12px;padding:30px 32px;background:var(--band);border-top:3px solid var(--rule)}
+.bottomline h2{font-size:25px;margin-bottom:6px}
+.bottomline .lede{font-size:13.5px;color:var(--ink2);margin:0 0 18px;max-width:78ch}
+.bottomline ol{margin:0;padding-left:20px}
+.bottomline li{font-size:14.5px;line-height:1.62;margin-bottom:13px;max-width:80ch}
+.bottomline li:last-child{margin-bottom:0}
+.method{margin-top:32px;padding-top:16px;border-top:1px solid var(--grid);
+  font-size:12px;color:var(--muted);line-height:1.62;max-width:86ch}
+.method h3{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
+  margin:0 0 8px;font-weight:700}
+.method b{color:var(--ink2)}
+.method p{margin:0 0 9px}
+#tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;z-index:99;
+  background:var(--ink);color:var(--page);padding:7px 10px;font-size:12px;max-width:250px}
+#printnote{display:none;font-size:9pt;color:var(--ink2);margin:10px 0 0}
+
+@media (max-width:640px){
+  h1{font-size:28px}
+  .row{grid-template-columns:104px 1fr 56px}
+  .kpi{grid-template-columns:1fr;gap:6px}
+  .wrap{padding:26px 18px 56px}
+  .bottomline{padding:22px 18px}
+}
+
+@page{ size: Letter portrait; margin: 0.5in 0.6in 0.6in; }
+@media print{
+  :root, :root[data-theme="dark"], :root[data-theme="light"], body{
+    color-scheme: light !important;
+    --page:#fff; --surface:#fff; --band:#f4f3f0;
+    --ink:#111; --ink2:#3d3c3a; --muted:#6b6a66;
+    --grid:#dedcd5; --rule:#111; --border:rgba(17,17,17,0.25); --accent:#A6192E;
+    --s1:#2a78d6; --good:#0ca30c; --warning:#e5a413; --critical:#d03b3b;
+    --seq250:#86b6ef; --seq450:#2a78d6; --seq600:#184f95;
+    background:#fff !important;
+  }
+  *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+  body{font-size:10pt;line-height:1.45}
+  .wrap{max-width:none;padding:0}
+  .themebtn,#tip,.filters,.filternote{display:none !important}
+  #printnote{display:block !important}
+  h1{font-size:23pt;line-height:1.16;margin-bottom:11px}
+  .standfirst{font-size:10.8pt;line-height:1.55;max-width:6.4in}
+  .byline{font-size:8pt;margin-top:12px}
+  .masthead{padding-bottom:14px;margin-bottom:4px}
+  .brandrow{margin-bottom:12px}
+  .bridge{margin:20px 0 6px;break-inside:auto}
+  .bridge h2{font-size:14.5pt}
+  .bridge .lede{font-size:9pt;margin-bottom:12px}
+  .kpi{padding:8px 0;break-inside:avoid;page-break-inside:avoid;grid-template-columns:132px 84px 1fr}
+  .kpi .m{font-size:8.6pt} .kpi .v{font-size:8.6pt} .kpi .why{font-size:8.8pt;line-height:1.42}
+  .kpi .m span{font-size:7.6pt} .kpi .v small{font-size:7pt}
+  .cov{font-size:6.8pt;padding:1px 4px}
+  .tiles{grid-template-columns:repeat(4,1fr);margin:18px 0 20px;break-inside:avoid}
+  .tile{padding:9px 12px 10px 0;break-inside:avoid}
+  .tile.mk{padding-left:9px}
+  .tile .lab{font-size:7pt;margin-bottom:4px;min-height:1.9em}
+  .tile .val{font-size:19pt}
+  .tile .note{font-size:8pt;margin-top:5px}
+  section.chart{padding-bottom:19px;margin-bottom:19px;break-inside:auto;orphans:3;widows:3}
+  /* A section header must never split internally, and must never be the last
+     thing on a page — kicker, headline, deck and legend travel with the chart. */
+  .kicker{font-size:7.4pt;margin-bottom:5px;break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  h2{font-size:14pt;margin-bottom:6px;break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  .desc{font-size:8.9pt;line-height:1.5;margin-bottom:13px;max-width:6.4in;
+    break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
+  .legend{break-inside:avoid;break-after:avoid;page-break-after:avoid;margin-bottom:12px}
+  /* The reading MAY flow across a page break — a whole block jumping to the next
+     page leaves inches of dead space. Individual paragraphs stay atomic. */
+  .reading{margin-top:16px;padding-top:10px;break-inside:auto;max-width:none;orphans:2;widows:2}
+  .reading .rl{font-size:7.4pt;margin-bottom:5px;break-after:avoid;page-break-after:avoid}
+  .reading p{font-size:9.7pt;line-height:1.56;margin-bottom:7px;max-width:6.4in;
+    break-inside:avoid;page-break-inside:avoid}
+  .reading .caveat{font-size:8.6pt;line-height:1.5}
+  .rows{gap:8px}
+  .row{break-inside:avoid;page-break-inside:avoid;grid-template-columns:150px 1fr 60px;gap:11px}
+  .rname{font-size:8.6pt} .rval{font-size:8.8pt}
+  .track,.bar-simple{height:13px}
+  .seg{box-shadow:0 0 0 1px #fff inset}
+  .fstep{break-inside:avoid}
+  .fbar{height:21px;font-size:9.3pt} .fcap{font-size:8.4pt} .lg{font-size:8.3pt}
+  .scroll{max-height:none !important;overflow:visible !important;padding-right:0}
+  table{font-size:8.3pt;break-inside:auto}
+  thead{display:table-header-group}
+  tbody{orphans:3;widows:3}
+  tr{break-inside:avoid;page-break-inside:avoid}
+  th{font-size:7.1pt;padding-bottom:5px}
+  td{padding:5.5px 8px 5.5px 0;line-height:1.4}
+  .scroll{break-inside:auto}
+  /* Flow the closing block; its list items stay atomic. Keeping it whole
+     stranded a near-empty page in every report. */
+  .bottomline{padding:19px 22px;break-inside:auto;page-break-inside:auto;margin-top:14px}
+  .bottomline li{break-inside:avoid;page-break-inside:avoid}
+  .bottomline h2,.bottomline .lede{break-after:avoid;page-break-after:avoid}
+  .bottomline h2{font-size:14.5pt;margin-bottom:7px}
+  .bottomline .lede{font-size:9pt;line-height:1.5;margin-bottom:12px;max-width:6.2in}
+  .bottomline li{font-size:9.6pt;line-height:1.55;margin-bottom:9px;max-width:6.2in}
+  .method{font-size:8.4pt;line-height:1.55;margin-top:20px;break-inside:avoid;
+    page-break-inside:avoid;max-width:6.6in}
+  .method p{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
+  .method h3{break-after:avoid;page-break-after:avoid}
+}
+
+.filterbanner{display:none;margin:-14px 0 22px;padding:11px 13px;background:var(--band);
+  font-size:12.5px;color:var(--ink2);border-left:3px solid var(--accent)}
+body.filtered .filterbanner{display:block}
+@media print{ .filterbanner{display:none !important} }
+
+/* equal-width composition bars + in-segment labels */
+.row100 .track{height:26px}
+.row100 .rname{line-height:1.3}
+.rname .thin{font-size:10.5px;color:var(--critical);font-weight:600}
+.seglab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;letter-spacing:.01em;pointer-events:none}
+.seg{position:relative}
+.rval .base{color:var(--muted);font-weight:400;font-size:11px}
+.paneltitle{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);
+  font-weight:700;margin:22px 0 12px}
+.paneltitle em{font-style:italic;text-transform:none;letter-spacing:0;font-size:12.5px}
+@media print{
+  .row100 .track{height:19px}
+  .seglab{font-size:7.8pt}
+  .rname .thin{font-size:7.4pt}
+  .paneltitle{font-size:8pt;margin:14px 0 8px;break-after:avoid;page-break-after:avoid}
+  .paneltitle em{font-size:8.8pt}
+}
+</style>
+<style>
+/* ---- shared chart layer ---------------------------------------------------
+   Outcome palette is separated on LUMINANCE, not hue: the previous green/red
+   pair measured 1.43:1 in greyscale and collapsed to one tone in a B&W print
+   and under deuteranopia. Declined additionally carries a hatch so it survives
+   any colour loss at all.
+   light  greyscale gaps 66 / 64 / 130 · deuteranopia 64 / 75 / 139
+   dark   greyscale gaps 54 / 109 / 55 · deuteranopia 54 / 118 / 64
+   Both themes are validated separately: the dark steps are NOT the light ones
+   brightened, because that collapsed accepted and declined to a 3-point gap.
+   --------------------------------------------------------------------------- */
+:root{
+  --accepted:#2ca14a; --deferred:#f0b429; --declined:#7d1128;
+  --hatch:repeating-linear-gradient(45deg,rgba(255,255,255,.30) 0 3px,transparent 3px 7px);
+  --flag:#7d1128;      /* "this is the problem" accent, dark enough to read in B&W */
+  --neutral:#2a78d6;   /* unremarkable / baseline */
+  --nodata:#8e8c85;    /* not measured */
+}
+:root[data-theme="dark"]{
+  --accepted:#a8efba; --deferred:#d99b12; --declined:#b8405a;
+  --hatch:repeating-linear-gradient(45deg,rgba(0,0,0,.32) 0 3px,transparent 3px 7px);
+  --flag:#b8405a; --neutral:#5b9ae8; --nodata:#8e8c85;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    --accepted:#a8efba; --deferred:#d99b12; --declined:#b8405a;
+    --hatch:repeating-linear-gradient(45deg,rgba(0,0,0,.32) 0 3px,transparent 3px 7px);
+    --flag:#b8405a; --neutral:#5b9ae8; --nodata:#8e8c85;
+  }
+}
+
+.holder{min-width:0}
+.track.ghost{background:var(--grid);position:relative}
+.row100 .track{height:26px}
+.row100 .rname{line-height:1.3}
+.rname .thin{font-size:10.5px;color:var(--flag);font-weight:600}
+.seg{position:relative}
+.stackinner{display:flex;height:100%}
+.seglab{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:700;pointer-events:none}
+.zeroglyph{position:absolute;left:5px;top:0;bottom:0;display:flex;align-items:center;
+  font-size:10.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.rval .base{color:var(--muted);font-weight:400;font-size:11px}
+.thinmark{color:var(--flag);font-weight:700}
+.emptystate{padding:14px 0;font-size:12.5px;color:var(--muted);font-style:italic}
+.scalenote{font-size:11px;color:var(--muted);margin:0 0 12px;letter-spacing:.01em}
+.paneltitle{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink);
+  font-weight:700;margin:22px 0 10px}
+.paneltitle em{font-style:italic;text-transform:none;letter-spacing:0;font-size:12.5px}
+.allflag{display:inline-block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:700;color:var(--muted);border:1px solid var(--border);padding:1px 5px;margin-left:7px}
+
+@media print{
+  /* Never let a dark theme reach paper: force the validated light palette. */
+  :root, :root[data-theme="dark"], :root[data-theme="light"]{
+    --accepted:#2ca14a !important; --deferred:#f0b429 !important; --declined:#7d1128 !important;
+    --flag:#7d1128 !important; --neutral:#2a78d6 !important; --nodata:#6b6a66 !important;
+    --hatch:repeating-linear-gradient(45deg,rgba(255,255,255,.30) 0 3px,transparent 3px 7px) !important;
+  }
+  .row100 .track{height:19px}
+  .seglab{font-size:7.8pt}
+  .zeroglyph{font-size:7.2pt}
+  .rname .thin{font-size:7.4pt}
+  .rval .base{font-size:7.6pt}
+  .scalenote{font-size:7.6pt;margin-bottom:9px;break-after:avoid;page-break-after:avoid}
+  .paneltitle{font-size:8pt;margin:14px 0 7px;break-after:avoid;page-break-after:avoid}
+  .paneltitle em{font-size:8.8pt}
+  .emptystate{font-size:8.4pt}
+  .allflag{font-size:6.8pt}
+  /* keep a small bar group whole with its heading rather than orphaning rows */
+  .rows{break-inside:avoid;page-break-inside:avoid}
+  .rows.long{break-inside:auto;page-break-inside:auto}
+}
+
+</style>
+</head>
+<body>
+<!-- === password gate (client-side, casual protection only) === -->
+<div id="pw-gate-overlay" style="position:fixed;inset:0;z-index:999999;background:#0b1220;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <form id="pw-gate-form" style="background:#141b2d;border:1px solid #263148;border-radius:12px;padding:36px 32px;width:320px;max-width:90vw;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+    <div style="font-size:15px;font-weight:600;color:#e8ecf4;margin-bottom:6px;">This dashboard is private</div>
+    <div style="font-size:13px;color:#8b95ad;margin-bottom:18px;">Enter the password to continue.</div>
+    <input id="pw-gate-input" type="password" autocomplete="off" placeholder="Password" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:8px;border:1px solid #2c3852;background:#0e1526;color:#e8ecf4;font-size:14px;outline:none;margin-bottom:12px;">
+    <button type="submit" style="width:100%;padding:10px 12px;border-radius:8px;border:none;background:#3b6df0;color:#fff;font-size:14px;font-weight:600;cursor:pointer;">Unlock</button>
+    <div id="pw-gate-error" style="display:none;color:#ff6b6b;font-size:12px;margin-top:10px;">Incorrect password. Try again.</div>
+  </form>
+</div>
+<script>
+(function () {
+  // SHA-256 hash of the shared password — the plain password is never stored in this file.
+  var PW_HASH = "f803a497f56632739e60f98601a75a303de859a11220e0cd45cccf65c1f327b7";
+  var SESSION_KEY = "devonshire-dash-auth";
+
+  function sha256(message) {
+    var msgBuffer = new TextEncoder().encode(message);
+    return crypto.subtle.digest("SHA-256", msgBuffer).then(function (hashBuffer) {
+      var hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    });
+  }
+
+  function unlock() {
+    var overlay = document.getElementById("pw-gate-overlay");
+    if (overlay) overlay.remove();
+    document.documentElement.style.overflow = "";
+  }
+
+  if (sessionStorage.getItem(SESSION_KEY) === PW_HASH) {
+    unlock();
+  } else {
+    document.documentElement.style.overflow = "hidden";
+    document.getElementById("pw-gate-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = document.getElementById("pw-gate-input").value;
+      sha256(val).then(function (hash) {
+        if (hash === PW_HASH) {
+          sessionStorage.setItem(SESSION_KEY, hash);
+          unlock();
+        } else {
+          document.getElementById("pw-gate-error").style.display = "block";
+          document.getElementById("pw-gate-input").value = "";
+          document.getElementById("pw-gate-input").focus();
+        }
+      });
+    });
+  }
+})();
+</script>
+<!-- === end password gate === -->
+
+
+<div id="tip" role="status" aria-live="polite"></div>
+<div class="wrap">
+
+<div class="brandrow">
+  <div class="brand">Devonshire <em>·</em> Practice Analytics</div>
+  <button class="themebtn" id="themebtn" type="button">Dark mode</button>
+</div>
+
+<div class="masthead">
+  <div class="dateline">Throughput Study · Devonshire Veterinary Clinic · Released 27 July 2026</div>
+  <h1 class="serif">The exam room is a monologue, and a third of visits end without anyone saying what happens next.</h1>
+  <p class="standfirst">An analysis of 64 recorded appointments finds the consult is vet-dominated three times out of four, nine visits drew not a single client question, and 23 ended with no checkout instruction of any kind. Small talk is the usual suspect and the wrong one — it travels with engaged clients and reaches a serious delay in only three visits. The friction sits at the edges of the appointment: a room that is not ready, and a handoff nobody names.</p>
+  <div class="byline"><span>64 exam transcripts</span><span>Source: Slack #throughput</span></div>
+  <p id="printnote">Printed edition — all 64 visits, no filter applied. The interactive version filters by appointment intensity and reveals figures on hover.</p>
+</div>
+
+<div class="filters" role="group" aria-label="Filter by appointment intensity">
+  <span class="flabel">Intensity</span>
+  <button class="chip" data-v="all" aria-pressed="true">All</button>
+  <button class="chip" data-v="Low" aria-pressed="false">Low (routine)</button>
+  <button class="chip" data-v="Medium" aria-pressed="false">Medium</button>
+  <button class="chip" data-v="High" aria-pressed="false">High (complex)</button>
+  <span class="spacer"></span><span class="count" id="fcount"></span>
+</div>
+
+<div class="filterbanner" id="filterbanner"></div>
+<div class="tiles" id="tiles"></div>
+
+<section class="chart">
+  <div class="kicker">The handoff</div>
+  <h2 class="serif">Twenty-three visits ended without anyone saying where the client goes next.</h2>
+  <p class="desc">How the end of the appointment was routed, as stated in the room.</p>
+  <div id="sCheckout"></div><div class="legend" id="lCheckout"></div>
+  <div class="rows" id="byCheckout"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p><b>23 of 64</b> visits — 36% — contained no checkout instruction at all. Not "see the front desk," not "I'll have someone come get you." Nothing. The client is left to work out on their own that the appointment is over.</p>
+    <p>Only <b>5</b> visits used in-room checkout, the one routing that removes a queue entirely.</p>
+    <p>This is the cheapest fix in the study. A named handoff costs one sentence and it is the difference between a room that turns over and a room where the client lingers because nobody told them not to.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Who is talking</div>
+  <h2 class="serif">Three consults in four run as a lecture.</h2>
+  <p class="desc">Whether the conversation was vet-dominated or balanced between vet and client.</p>
+  <div id="sDominance"></div><div class="legend" id="lDominance"></div>
+  <div class="rows" id="byDominance"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p><b>48 of 64</b> appointments were logged as vet-dominated lecturing. Sixteen were balanced.</p>
+    <p>The measurable consequence is client questions. Balanced consults draw <b>4.9</b> questions on average; vet-dominated ones draw <b>3.3</b>. A lecture does not invite interruption, so it does not get one.</p>
+    <p class="caveat">Read that gap carefully rather than as cause and effect. A visit is rated "balanced" largely <em>because</em> the client spoke up, so "balanced consults draw more questions" is close to a restatement rather than a consequence. What the pairing does establish is how common the one-way consult is here.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Client questions</div>
+  <h2 class="serif">Nine appointments drew not one question.</h2>
+  <p class="desc">Distribution of the approximate number of questions the client asked during the visit.</p>
+  <div id="sQuestions"></div><div class="legend" id="lQuestions"></div>
+  <div class="rows long" id="byQuestions"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p>The average visit draws <b>3.7</b> client questions, ranging from none to nine. Question count scales cleanly with how demanding the appointment is: <b>2.4</b> in low-intensity visits, <b>4.6</b> in medium, <b>6.0</b> in the three high-intensity ones.</p>
+    <p>The nine silent visits are the ones to look at. Eight of the nine were vet-dominated and eight were routine low-intensity appointments — and <b>6 of the 9</b> also ended with no checkout instruction.</p>
+    <p>A silent visit is fast, and on a throughput measure that looks like a win. It is also the visit where nothing was confirmed, nothing was asked, and the client leaves without having said a word about whether they understood the plan.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Room flow</div>
+  <h2 class="serif">The vet left the room in 20 of 64 visits — and mostly in the medium ones.</h2>
+  <p class="desc">The headline claim is a rate, so the first panel shows rates. The second gives the underlying distribution.</p>
+  <p class="paneltitle">1 · Share of visits with at least one exit, by appointment intensity</p>
+  <div id="sExitRate"></div>
+  <div class="rows" id="byExitRate"></div>
+  <p class="paneltitle">2 · How many exits per visit</p>
+  <div id="sExits"></div><div class="legend" id="lExits"></div>
+  <div class="rows" id="byExits"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p><b>20 of 64</b> visits involved the vet leaving the room at least once; <b>23</b> exits in total. Most visits — <b>44</b> — had none, and only two had more than one.</p>
+    <p>The concentration is the finding. Exits happen in <b>15 of 33</b> medium-intensity visits but only <b>4 of 28</b> routine ones. Medium-complexity appointments are where the room is not set up in advance — the thing that gets fetched, the result that gets checked, the second opinion that gets asked for.</p>
+    <p>Every exit is dead air for the client and a context switch for the vet. This is the one number here that maps directly onto how many appointments fit in a day.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Delegation</div>
+  <h2 class="serif">Delegation is used in 41 of 64 visits — and it is where the exits cluster.</h2>
+  <p class="desc">Both panels are rates on a fixed 0–100% axis, so the two groups are directly comparable despite very different sizes.</p>
+  <p class="paneltitle">1 · Share of visits where the vet left the room</p>
+  <div id="sDelegExit"></div>
+  <div class="rows" id="byDelegExit"></div>
+  <p class="paneltitle">2 · Share of visits with a named checkout</p>
+  <div id="sDelegCheckout"></div>
+  <div class="rows" id="byDelegCheckout"></div>
+  <p class="paneltitle">3 · How many visits are in each group</p>
+  <div id="sDeleg"></div>
+  <div class="rows" id="byDelegation"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p>Support staff were used in <b>41 of 64</b> visits. Compared like with like, the vet left the room in <b>39%</b> of delegated visits against <b>17%</b> without — and those 41 visits account for <b>19 of the 23</b> exits in the study.</p>
+    <p>That is not an argument against delegating — it is a description of how delegation currently works here. The handoff happens by the vet physically leaving rather than by staff arriving. Whether that costs or saves time depends entirely on what the vet does in the corridor, which no transcript can see.</p>
+    <p>The clearer benefit shows at the end of the visit: <b>76%</b> of delegated appointments got a named checkout, against <b>43%</b> without — 31 of 41 against 10 of 23.</p>
+    <p class="caveat">Direction only. With 64 visits and no timestamps, none of this establishes that delegation causes exits rather than complex visits causing both.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Small talk</div>
+  <h2 class="serif">Half of visits carry a small-talk delay — and it is still the wrong thing to cut.</h2>
+  <p class="desc">Assessed impact of tangential, non-clinical conversation on the flow of the appointment.</p>
+  <div id="sSmallTalk"></div><div class="legend" id="lSmallTalk"></div>
+  <div class="rows" id="bySmallTalk"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p>Tangential conversation was rated a noticeable delay in <b>31</b> visits and a significant delay in <b>3</b>. The remaining <b>30</b> were rated minimal — which is not the same as absent; most of those still have a topic on record.</p>
+    <p>So yes, by the only delay measure in this dataset, small talk slows down half the appointments. The reason to leave it alone is what it travels with. Visits rated a noticeable delay drew <b>4.3</b> client questions on average against <b>3.0</b> where it was minimal, and <b>10 of the 16</b> balanced conversations in the study occurred in those noticeable-delay visits.</p>
+    <p>Only three visits crossed into significant delay. Trimming rapport across sixty-four appointments to recover three long conversations is a poor trade, particularly when the same visits are the ones where clients are actually talking.</p>
+    <p class="caveat">Both figures are judgments the same model made from the same transcript, and both rise with how much the client talks — a chatty client mechanically produces more tangential turns <em>and</em> more questions. Treat the association as partly an artifact of the measurement, not proof that rapport causes engagement. "With small talk" here means the 31 noticeable-delay visits; counting all 34 non-minimal visits gives 11 of 16.</p>
+    <p class="caveat">Topics are recorded per visit. Most concern the pet or the clinic; a minority are personal. They are not itemized here by patient.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Comprehension</div>
+  <h2 class="serif">Jargon is not the comprehension problem. There barely is one.</h2>
+  <p class="desc">Two separate questions, kept apart. The first is how often heavy jargon was used; the second is how often confusion followed. Confusion is a subset of each group above, not a third category.</p>
+  <p class="paneltitle">1 · How often heavy jargon was used</p>
+  <div id="sJargon"></div>
+  <div class="rows" id="byJargon"></div>
+  <p class="paneltitle">2 · Share of each group where the client expressed confusion</p>
+  <div id="sConfusion"></div>
+  <div class="rows" id="byConfusion"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p>Heavy jargon appeared in <b>16 of 64</b> visits. Client confusion was expressed in <b>4</b>.</p>
+    <p>The two do not relate at all. Panel 2 is the point: confusion followed heavy jargon in <b>1 of 16</b> visits and plain language in <b>3 of 48</b> — <b>6% in both groups</b>, exactly the same rate. Panel 1's bars look lopsided only because the bases differ threefold, which is why the rate is charted separately.</p>
+    <p>The honest reading is that this study cannot detect a jargon effect, not that none exists: four events is far too few to find one either way. But it does mean there is no evidence here to justify plain-language training as a priority.</p>
+    <p>The real comprehension risk is elsewhere, and this metric cannot see it. Confusion is only observable when a client speaks. In the nine silent visits nobody could have told either way.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Appointment mix</div>
+  <h2 class="serif">Forty-four percent of the book is routine. <span class="allflag" id="intensityFlag">all 64 visits</span></h2>
+  <p class="desc">Estimated intensity of each appointment.</p>
+  <div id="sIntensity"></div>
+  <div class="rows" id="byIntensity"></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p><b>28 of 64</b> visits were low-intensity routine work, <b>33</b> medium, and <b>3</b> high. The day is not being consumed by complex cases.</p>
+    <p>Routine visits are also the quiet ones — <b>2.4</b> client questions on average, and eight of the nine silent visits sit here. They are the appointments most amenable to a standard shape: same opening, same closing, same named handoff every time.</p>
+    <p class="caveat">Intensity is the evaluating model's inference from the conversation, not a scheduled appointment type or a measured duration.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<section class="chart">
+  <div class="kicker">Working list</div>
+  <h2 class="serif">Every visit, with its friction points marked.</h2>
+  <p class="desc" id="rosterDesc"></p>
+  <div class="scroll"><table>
+    <thead><tr><th class="n">Friction &#9660;</th><th>Patient</th><th>Intensity</th><th>Conversation</th><th class="n">Questions</th><th class="n">Exits</th><th>Staff</th><th>Checkout</th></tr></thead>
+    <tbody id="rosterTable"></tbody></table></div>
+  <div class="reading">
+    <div class="rl">What this says</div>
+    <p>Sorted by friction — visits carrying the most of the three structural problems (no checkout named, vet left the room, no client questions) sit at the top. No visit carries all three; <b>11</b> carry two.</p>
+    <p>Within that group the rows to act on first are the <b>six</b> that are both silent and unrouted, which sort to the top: the client asked nothing and was told nothing about what happens next. Those are the appointments where there is no evidence anyone confirmed anything.</p>
+  </div>
+  <div class="filternote">This reading describes all 64 visits. Clear the filter to see it.</div>
+</section>
+
+<div class="bottomline">
+  <h2 class="serif">Bottom line</h2>
+  <p class="lede">Throughput here is not being lost to clients who talk too much. It is being lost at the edges of the appointment — the part where the room gets set up, and the part where the client is told what happens next.</p>
+  <ol>
+    <li><b>Name the checkout, every time.</b> 36% of visits ended with no routing instruction. One sentence, no clinical judgment required, and it is the single most common gap in the study.</li>
+    <li><b>Set the room before the vet walks in.</b> Exits happened in 45% of medium-intensity visits against 14% of routine ones. That gap is a preparation problem, and it is where a day's capacity quietly goes.</li>
+    <li><b>Ask one question in the silent visits.</b> Nine appointments drew zero client questions, eight of them routine. Fast is not the same as finished — and six of those nine also had no checkout named.</li>
+    <li><b>Leave the small talk alone.</b> It is rated a delay in half of visits, but a <em>significant</em> one in only three, and it travels with the visits where clients actually speak. Cutting rapport would buy back three long conversations at the cost of the engagement in thirty-one others.</li>
+    <li><b>Do not prioritize plain-language training.</b> Confusion appeared in 4 visits of 64, at an identical 6% rate whether or not heavy jargon was used. Four events is too few to rule an effect in or out — but there is no evidence here pointing at jargon.</li>
+    <li><b>Know what this study cannot tell you.</b> There are no clocks in this data. Every finding is a count or an inference from conversation — nothing here measures how long an appointment actually took.</li>
+  </ol>
+</div>
+
+<div class="method">
+  <h3>How this was done</h3>
+  <p><b>Source.</b> Sixty-four exam recordings posted to Slack channel #throughput (C0BKZ3X83NZ) on 27 July 2026, each evaluated by Q GPT-5.4 against a fixed JSON schema capturing appointment intensity, client comprehension, conversation dominance, tangential conversation, and room flow. All 64 returned a complete, parseable evaluation — there are no gaps in this dataset. This study compiles those evaluations and does not re-listen to the audio, so any error the evaluating model made is inherited here.</p>
+  <p><b>No durations exist in this data.</b> Nothing in the schema measures elapsed time. "Intensity", "delay" and "dominance" are the evaluating model's judgments from the conversation, and exits are <em>inferred</em> from context rather than observed. Treat every figure as a count of a judgment, not a measurement of the clock.</p>
+  <p><b>Base sizes.</b> 64 <em>recordings</em>, which is not the same as 64 patients or 64 appointments. <b>Jasmine Johnson 32359</b> contributes two records: separate audio files evaluated independently, and they disagree on intensity, dominance, jargon, exits and checkout routing. Both are counted. <b>Bae 30037 / Lefty 30038 Hakala</b> is one record covering two animals. Enum values were normalized only where the model emitted one level under two labels ("High" and "High (Complex/Critical)" folded to High; "Low (Routine)" to Low). Nothing else was altered.</p>
+  <p><b>Correlation, not cause — and a shared rater.</b> Every cross-tab here is directional. With 64 visits, no timestamps and no control, none of it establishes that one thing causes another; complex appointments plausibly drive several of these measures at once. A subtler problem: every variable is a judgment by the same model reading the same transcript, so measures that rise with how much the client talks — question count, conversation dominance, small-talk impact — are correlated partly by construction. Rates computed on small bases (client confusion, n=4; high-intensity visits, n=3; significant small-talk delay, n=3) are reported for completeness and should not be read as findings.</p>
+  <p><b>Not a period sample.</b> These transcripts are a single recording batch, not a random draw from any reporting period. Treat findings as a mechanism — how the room behaves — rather than a measurement of any month.</p>
+  <p><b>Reading the charts.</b> Every chart carries a one-line caption stating what bar length means, because two encodings are in use. On <b>count</b> charts the bar is a number of visits drawn against a fixed 0&ndash;64 axis &mdash; the pale track behind each bar is the full 64, so filtering visibly shrinks the bars rather than silently rescaling them, and a category with no visits keeps its row and is drawn as <b>0</b>. On <b>rate</b> charts the bar is a share of that group on a fixed 0&ndash;100% axis, with the group size shown as <b>n=</b> at the right. A figure marked <b>*</b> rests on fewer than ten visits and should be read as indicative only. Colour is always backed by a legend or by the row label, and the palette is separated by lightness as well as hue so it survives black-and-white printing. Interpretations describe the full set of 64 visits and are hidden when an intensity filter is applied; the printed edition always clears any active filter first.</p>
+</div>
+
+</div>
+<script>
+/* ============================================================
+   Shared chart layer for the Devonshire studies.
+   Every rule here exists because a review found the alternative
+   misleading. Do not re-introduce minimum bar widths.
+   ============================================================ */
+
+const VIZ = (() => {
+  const hx = h => { h = h.replace('#',''); return [0,2,4].map(i => parseInt(h.slice(i,i+2),16)); };
+  const lin = c => { c/=255; return c <= 0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4); };
+  const relL = h => { const [r,g,b] = hx(h); return 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b); };
+  const contrast = (a,b) => { const x = relL(a), y = relL(b);
+    return (Math.max(x,y) + 0.05) / (Math.min(x,y) + 0.05); };
+  // Label ink is chosen from the fill's luminance, never hardcoded white:
+  // white on amber measured 1.86:1 and was illegible.
+  const inkOn = fill => contrast(fill, '#ffffff') >= 4.0 ? '#ffffff' : '#111111';
+  const resolve = c => {
+    if (!c || c[0] === '#') return c || '#2a78d6';
+    const v = getComputedStyle(document.documentElement).getPropertyValue(
+      c.replace(/var\(|\)/g,'').trim()).trim();
+    return v || '#2a78d6';
+  };
+  return { inkOn, resolve, contrast };
+})();
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>]/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+const THIN = 10;               // any rate resting on fewer than this is marked
+const thinMark = n => n < THIN ? '<span class="thinmark" title="fewer than ' + THIN +
+  ' — too few to read as a rate">*</span>' : '';
+
+let _tip;
+function tipFor(el, html){
+  if (!_tip) _tip = document.getElementById('tip');
+  el.addEventListener('mouseenter', () => { _tip.innerHTML = html; _tip.style.opacity = 1; });
+  el.addEventListener('mousemove', e => {
+    const p = 14; let x = e.clientX + p, y = e.clientY + p;
+    const r = _tip.getBoundingClientRect();
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - p;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - p;
+    _tip.style.left = x + 'px'; _tip.style.top = y + 'px';
+  });
+  el.addEventListener('mouseleave', () => { _tip.style.opacity = 0; });
+}
+
+/* Legend — rendered for every chart that uses more than one fill, so colour
+   is never the sole carrier of a distinction. */
+function legend(id, items){
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = items.map(i =>
+    '<span class="lg"><span class="sw" style="background:' + i.color +
+    (i.hatch ? ';background-image:var(--hatch)' : '') + '"></span>' + esc(i.label) + '</span>').join('');
+}
+
+/* A caption stating what bar length means. Two encodings coexist in these
+   reports (volume vs composition) and readers cannot otherwise tell them apart. */
+function scaleNote(id, text){
+  const el = document.getElementById(id); if (!el) return;
+  el.className = 'scalenote'; el.textContent = text;
+}
+
+/* --------------------------------------------------------------
+   barChart — length encodes a COUNT.
+   rows: [{label, n, of, color, sub, thin, hatch}]
+   opts: {unit, domain, subLabel}
+     domain    hold the axis fixed (e.g. at the unfiltered max) so filtering
+               visibly shrinks bars instead of silently rescaling them
+     subLabel  what the small grey figure means — required if any row has .sub
+   Zero rows keep their place and draw no fill: a floor made "never happened"
+   look like "happened a little".
+   -------------------------------------------------------------- */
+function barChart(id, rows, opts){
+  opts = opts || {};
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = '';
+  if (!rows.length){
+    el.innerHTML = '<div class="emptystate">' +
+      esc(opts.empty || 'No data in this slice.') + '</div>';
+    return;
+  }
+  const domain = opts.domain || Math.max(1, ...rows.map(r => r.n));
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'row';
+    const name = document.createElement('div'); name.className = 'rname';
+    name.innerHTML = esc(r.label) + (r.note ? '<br><span class="thin">' + esc(r.note) + '</span>' : '');
+    const hold = document.createElement('div'); hold.className = 'holder';
+    const track = document.createElement('div'); track.className = 'track ghost';
+    if (r.n > 0){
+      const fill = document.createElement('div'); fill.className = 'seg';
+      fill.style.width = (r.n / domain * 100) + '%';
+      fill.style.background = r.color || 'var(--s1)';
+      if (r.hatch) fill.style.backgroundImage = 'var(--hatch)';
+      tipFor(fill, '<b>' + esc(r.label) + '</b><br>' + r.n + ' ' + (opts.unit || 'items') +
+        (r.of ? '<br>' + r.n + ' of ' + r.of + ' (' + pct(r.n, r.of) + '%' +
+          (r.of < THIN ? ' — base under ' + THIN + ', treat as indicative' : '') + ')' : '') +
+        (r.tip ? '<br>' + r.tip : ''));
+      track.appendChild(fill);
+    } else {
+      const z = document.createElement('span'); z.className = 'zeroglyph'; z.textContent = '0';
+      track.appendChild(z);
+    }
+    hold.appendChild(track);
+    const val = document.createElement('div'); val.className = 'rval';
+    val.innerHTML = r.n + (r.sub != null
+      ? '<br><small class="base">' + esc(String(r.sub)) + (r.thin ? thinMark(0) : '') + '</small>' : '');
+    row.append(name, hold, val); el.appendChild(row);
+  });
+}
+
+/* --------------------------------------------------------------
+   rateChart — length encodes a RATE on a fixed 0-100% axis, so two
+   groups of very different size are directly comparable.
+   rows: [{label, n, of, color}]
+   -------------------------------------------------------------- */
+function rateChart(id, rows, opts){
+  opts = opts || {};
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = '';
+  if (!rows.length){
+    el.innerHTML = '<div class="emptystate">' + esc(opts.empty || 'No data in this slice.') + '</div>';
+    return;
+  }
+  rows.forEach(r => {
+    const row = document.createElement('div'); row.className = 'row row100';
+    const name = document.createElement('div'); name.className = 'rname'; name.textContent = r.label;
+    const hold = document.createElement('div'); hold.className = 'holder';
+    const track = document.createElement('div'); track.className = 'track ghost';
+    const share = r.of ? r.n / r.of * 100 : 0;
+    if (share > 0){
+      const fill = document.createElement('div'); fill.className = 'seg';
+      const col = r.color || 'var(--s1)';
+      fill.style.width = share + '%'; fill.style.background = col;
+      if (share >= 12) fill.innerHTML = '<span class="seglab" style="color:' +
+        VIZ.inkOn(VIZ.resolve(col)) + '">' + Math.round(share) + '%</span>';
+      tipFor(fill, '<b>' + esc(r.label) + '</b><br>' + r.n + ' of ' + r.of + ' (' + pct(r.n,r.of) + '%)');
+      track.appendChild(fill);
+    } else {
+      const z = document.createElement('span'); z.className = 'zeroglyph'; z.textContent = '0%';
+      track.appendChild(z);
+    }
+    hold.appendChild(track);
+    const val = document.createElement('div'); val.className = 'rval';
+    val.innerHTML = pct(r.n, r.of) + '%' + thinMark(r.of) +
+      '<br><small class="base">n=' + r.of + '</small>';
+    row.append(name, hold, val); el.appendChild(row);
+  });
+}
+
+/* --------------------------------------------------------------
+   compChart — every bar drawn to the same width so COMPOSITION is
+   comparable between groups of different size. Volume lives in n=.
+   groups: [{label, total, counts:{}}]
+   opts: {order:[keys], colors:{}, short:{}, hatch:[keys], lead}
+     lead  key whose share is repeated as the bold figure at right
+   -------------------------------------------------------------- */
+function compChart(id, groups, opts){
+  opts = opts || {};
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = '';
+  if (!groups.length){
+    el.innerHTML = '<div class="emptystate">' + esc(opts.empty || 'No data in this slice.') + '</div>';
+    return;
+  }
+  groups.forEach(g => {
+    const row = document.createElement('div'); row.className = 'row row100';
+    const name = document.createElement('div'); name.className = 'rname';
+    name.innerHTML = esc(g.label) + (g.total < THIN
+      ? '<br><span class="thin">too few to compare</span>' : '');
+    const hold = document.createElement('div'); hold.className = 'holder';
+    const track = document.createElement('div'); track.className = 'track ghost';
+    opts.order.forEach(k => {
+      const n = g.counts[k] || 0; if (!n) return;
+      const share = n / g.total * 100;
+      const col = opts.colors[k];
+      const seg = document.createElement('div'); seg.className = 'seg';
+      seg.style.width = share + '%'; seg.style.background = col;
+      if ((opts.hatch || []).includes(k)) seg.style.backgroundImage = 'var(--hatch)';
+      if (share >= 12) seg.innerHTML = '<span class="seglab" style="color:' +
+        VIZ.inkOn(VIZ.resolve(col)) + '">' + Math.round(share) + '%</span>';
+      tipFor(seg, '<b>' + esc(g.label) + '</b><br>' + (opts.short[k] || k) + ': ' +
+        n + ' of ' + g.total + ' (' + pct(n, g.total) + '%)');
+      track.appendChild(seg);
+    });
+    hold.appendChild(track);
+    const val = document.createElement('div'); val.className = 'rval';
+    const lead = opts.lead ? pct(g.counts[opts.lead] || 0, g.total) + '%' + thinMark(g.total) + '<br>' : '';
+    val.innerHTML = lead + '<small class="base">n=' + g.total + '</small>';
+    row.append(name, hold, val); el.appendChild(row);
+  });
+}
+
+/* Printing must never inherit an active filter: the print note claims the full
+   set. beforeprint covers Cmd-P; the matchMedia listener covers headless
+   pipelines that only switch media. */
+function bindPrintReset(resetFn){
+  const go = () => resetFn();
+  window.addEventListener('beforeprint', go);
+  if (window.matchMedia){
+    const mq = window.matchMedia('print');
+    if (mq.addEventListener) mq.addEventListener('change', e => { if (e.matches) go(); });
+    else if (mq.addListener) mq.addListener(e => { if (e.matches) go(); });
+  }
+}
+
+
+/* --------------------------------------------------------------
+   stackCountChart — length encodes a COUNT, fill shows composition.
+   Keeps the volume signal (which category dominates the book) while
+   still showing the mix. No minimum width: a floor previously drew
+   n=2 and n=3 at identical lengths.
+   groups: [{label, total, counts:{}}]
+   opts: {order, colors, short, hatch, lead, domain, unit}
+   -------------------------------------------------------------- */
+function stackCountChart(id, groups, opts){
+  opts = opts || {};
+  const el = document.getElementById(id); if (!el) return;
+  el.innerHTML = '';
+  if (!groups.length){
+    el.innerHTML = '<div class="emptystate">' + esc(opts.empty || 'No data in this slice.') + '</div>';
+    return;
+  }
+  const domain = opts.domain || Math.max(1, ...groups.map(g => g.total));
+  groups.forEach(g => {
+    const row = document.createElement('div'); row.className = 'row';
+    const name = document.createElement('div'); name.className = 'rname';
+    name.innerHTML = esc(g.label) + (g.total > 0 && g.total < THIN
+      ? '<br><span class="thin">n=' + g.total + ', too few for a rate</span>' : '');
+    const hold = document.createElement('div'); hold.className = 'holder';
+    const track = document.createElement('div'); track.className = 'track ghost';
+    if (g.total > 0){
+      const inner = document.createElement('div'); inner.className = 'stackinner';
+      inner.style.width = (g.total / domain * 100) + '%';
+      opts.order.forEach(k => {
+        const n = g.counts[k] || 0; if (!n) return;
+        const seg = document.createElement('div'); seg.className = 'seg';
+        seg.style.width = (n / g.total * 100) + '%';
+        seg.style.background = opts.colors[k];
+        if ((opts.hatch || []).includes(k)) seg.style.backgroundImage = 'var(--hatch)';
+        tipFor(seg, '<b>' + esc(g.label) + '</b><br>' + (opts.short[k] || k) + ': ' + n +
+          ' of ' + g.total + ' (' + pct(n, g.total) + '%)');
+        inner.appendChild(seg);
+      });
+      track.appendChild(inner);
+    } else {
+      const z = document.createElement('span'); z.className = 'zeroglyph'; z.textContent = '0';
+      track.appendChild(z);
+    }
+    hold.appendChild(track);
+    const val = document.createElement('div'); val.className = 'rval';
+    const lead = opts.lead ? pct(g.counts[opts.lead] || 0, g.total) + '%' + thinMark(g.total) + '<br>' : '';
+    val.innerHTML = lead + '<small class="base">n=' + g.total + '</small>';
+    row.append(name, hold, val); el.appendChild(row);
+  });
+}
+
+
+/* Tile percentages sit above the charts and were the one place the small-base
+   convention was not applied. pctNote() carries it into the tile copy. */
+function pctNote(a, b){ return pct(a,b) + '%' + (b < THIN ? '*' : ''); }
+
+</script>
+
+<script>
+const DATA = {"visits":[{"visit_id":"annabella-lawson-25986","patient":"Annabella Lawson 25986","audio_file":"Annabella Lawson 25986 exam.m4a","thread_ts":"1785164374.573949","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Pet ownership and grandma","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"bae-lefty-hakala","patient":"Bae 30037 / Lefty 30038 Hakala","audio_file":"Bae 30037 lefty 30038 hakala exam.m4a","thread_ts":"1785163326.834999","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat behavior and nicknames","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"baylee-means-23490","patient":"Baylee Means 23490","audio_file":"Baylee Means 23490 exam.m4a","thread_ts":"1785164486.905199","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog temperament","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"bb-lawson-31291","patient":"BB Lawson 31291","audio_file":"BB Lawson 31291 exam.m4a","thread_ts":"1785164396.007039","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Pet behavior and handling","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"bear-manzur-31476","patient":"Bear Manzur 31476","audio_file":"Bear Manzur 31476 exam.m4a","thread_ts":"1785164244.217219","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":8,"heavy_jargon":false,"client_confusion":true,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Food poisoning","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"bonnie-powell-30331","patient":"Bonnie Powell 30331","audio_file":"Bonnie Powell 30331 exam.m4a","thread_ts":"1785164419.045029","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Kids and household pets","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"bubbly-singh-31309","patient":"Bubbly Singh 31309","audio_file":"Bubbly singh 31309 exam.m4a","thread_ts":"1785164352.446019","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"buddy-oreilly-31437","patient":"Buddy O'Reilly 31437","audio_file":"Buddy O'Reilly 31437 exam.m4a","thread_ts":"1785163238.472679","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Financial hardship","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"burger-wood-32347","patient":"Burger Wood 32347","audio_file":"Burger wood 32347 exam.m4a","thread_ts":"1785163740.060019","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Clinic staff and personal familiarity","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"catie-bard-24866","patient":"Catie Bard 24866","audio_file":"Catie bard 24866 exam.m4a","thread_ts":"1785163853.405389","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":7,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Significant Delay","small_talk_topic":"Retirement and hot air balloons","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"cooper-sparks-28720","patient":"Cooper Sparks 28720","audio_file":"Cooper Sparks 28720 exam.m4a","thread_ts":"1785163829.784559","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":5,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Kids at home","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"cowboy-wagner-28225","patient":"Cowboy Wagner 28225","audio_file":"Cowboy wagner hx exam 28225.m4a","thread_ts":"1785164174.151859","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Dog personality and routine","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"daisy-floyd-18318","patient":"Daisy Floyd 18318","audio_file":"Daisy Floyd 18318 exam.m4a","thread_ts":"1785164464.391079","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Greeting the dog","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"dewey-manderson-25098","patient":"Dewey Manderson 25098","audio_file":"Dewey Manderson 25098 exam.m4a","thread_ts":"1785163471.094149","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":7,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog anxiety and age","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"draco-sellers-20323","patient":"Draco Sellers 20323","audio_file":"Draco Sellers 20323 exam.m4a","thread_ts":"1785163420.827329","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":5,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog comparison joke","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"fernando-wagner-32284","patient":"Fernando Wagner 32284","audio_file":"Fernando wagner hx exam 32284.m4a","thread_ts":"1785164129.807539","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Dogs, moving, and family behavior","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"In-Room Checkout","truncated":false},{"visit_id":"flying-dutchman-duell-28995","patient":"Flying Dutchman Duell 28995","audio_file":"Flying Dutchman Duell 28995 exam.m4a","thread_ts":"1785163672.563409","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Dog care and van repair","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"goose-latham-31694","patient":"Goose Latham 31694","audio_file":"Goose Latham 31694 hx.m4a","thread_ts":"1785163969.887909","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"gypsy-weber-31232","patient":"Gypsy Weber 31232","audio_file":"Gypsy Weber 31232 exam.m4a","thread_ts":"1785163535.456029","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog collar and harness","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"jake-love-26060","patient":"Jake Love 26060","audio_file":"Jake Love 26060 exam.m4a","thread_ts":"1785163603.704339","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog comfort on table","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"jasmine-johnson-32359-a","patient":"Jasmine Johnson 32359 (part 1)","audio_file":"Jasmine Johnson 32359 exam 1.m4a","thread_ts":"1785163926.727659","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":6,"heavy_jargon":false,"client_confusion":true,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Prior vets and doctors","times_vet_left_room":2,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"jasmine-johnson-32359-b","patient":"Jasmine Johnson 32359 (part 2)","audio_file":"Jasmine Johnson 32359 exam.m4a","thread_ts":"1785163949.219009","intensity":"High","intensity_raw":"High (Complex/Critical)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"jasper-wendling-1512","patient":"Jasper Wendling 1512","audio_file":"Jasper Wendling 1512 exam.m4a","thread_ts":"1785163651.261399","intensity":"High","intensity_raw":"High (Complex/Critical)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Arizona and coyotes","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"In-Room Checkout","truncated":false},{"visit_id":"joey-hall-24781","patient":"Joey Hall 24781","audio_file":"Joey Hall 24781 exam.m4a","thread_ts":"1785164311.451719","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog's family and behavior","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"jolene-jordan","patient":"Jolene Jordan","audio_file":"Jolene Jordan exam.m4a","thread_ts":"1785163193.056599","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Amish horse phrase","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"juliet-gross-32358","patient":"Juliet Gross 32358","audio_file":"Juliet Gross 32358 exam.m4a","thread_ts":"1785163786.672059","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":8,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat personality and behavior","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"karma-johnson-24949","patient":"Karma Johnson 24949","audio_file":"Karma Johnson 24949 exam.m4a","thread_ts":"1785163580.339549","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Long-term cat ownership","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"knox-chismar-21093","patient":"Knox Chismar 21093","audio_file":"Knox chismar 21093 exam.m4a","thread_ts":"1785163557.433599","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Dog's licking behavior","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"lady-manderson-25005","patient":"Lady Manderson 25005","audio_file":"Lady manderson 25005 exam.m4a","thread_ts":"1785164331.177399","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":1,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":1,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"lady-robbins-24383","patient":"Lady Robbins 24383","audio_file":"Lady Robbin\u2019s 24383 exam.m4a","thread_ts":"1785163491.118709","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":5,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Amish, children, and shoes","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"larry-dowers-19527","patient":"Larry Dowers 19527","audio_file":"Larry Dowers 19527 exam.m4a","thread_ts":"1785163126.626379","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Significant Delay","small_talk_topic":"Pets, allergies, and kids","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"lavender-bowell-31972","patient":"Lavender Bowell 31972","audio_file":"Lavender bowell 31972 exam.m4a","thread_ts":"1785164039.973059","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Baby and ringworm history","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"leia-shanks-28577","patient":"Leia Shanks 28577","audio_file":"Leia Shanks 28577 hx.m4a","thread_ts":"1785163104.347599","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":7,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Pet temperament and treats","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"luna-fenwick-32270","patient":"Luna Fenwick 32270","audio_file":"Luna Fenwick 32270 exam.m4a","thread_ts":"1785163762.303079","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":8,"heavy_jargon":false,"client_confusion":true,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Food preferences and cost","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"In-Room Checkout","truncated":false},{"visit_id":"luna-owens-32327","patient":"Luna Owens 32327","audio_file":"Luna Owen\u2019s 32327 exam.m4a","thread_ts":"1785163481.419789","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":1,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Dog behavior at home","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"luna-ray-32345","patient":"Luna Ray 32345","audio_file":"Luna Ray 32345 exam.m4a","thread_ts":"1785163718.244649","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":5,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat's toy preference","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"malcom-hagan-30375","patient":"Malcom Hagan 30375","audio_file":"Malcom hagan 30375 exam.m4a","thread_ts":"1785163372.471329","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Hair ties and cat carriers","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"marla-bennett-31296","patient":"Marla Bennett 31296","audio_file":"Marla Bennett 31296 exam.m4a","thread_ts":"1785163898.819009","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":1,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"maverick-childers-30744","patient":"Maverick Childers 30744","audio_file":"Maverick Childers 30744 exam.m4a","thread_ts":"1785162882.114569","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Other cat and sleeping habits","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"mella-powell-31474","patient":"Mella Powell 31474","audio_file":"Mella Powell 31474 exam.m4a","thread_ts":"1785164441.646969","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":1,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat temperament and bonding","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"mia-hall","patient":"Mia Hall","audio_file":"Mia hall exam.m4a","thread_ts":"1785164263.304759","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":0,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Shared acquaintance","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"mia-richards-32321","patient":"Mia Richards 32321","audio_file":"Mia Richard\u2019s 32321 exam.m4a","thread_ts":"1785163695.396329","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat behavior and sleeping habits","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"milo-hoge-27044","patient":"Milo Hoge 27044","audio_file":"Milo hoge 27044 exam.m4a","thread_ts":"1785163629.063989","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":4,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Significant Delay","small_talk_topic":"Client\u2019s traumatic pregnancy and newborn","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"mr-whiskers-fenwick-31499","patient":"Mr Whiskers Fenwick 31499","audio_file":"Mr whiskers Fenwick 31499 exam.m4a","thread_ts":"1785164017.154699","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":7,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat grooming and smell","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"muffin-binnion-32361","patient":"Muffin Binnion 32361","audio_file":"Muffin Binnion 32361 exam.m4a","thread_ts":"1785164289.051839","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Client's teaching and husband","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"mya-villamicar-32362","patient":"Mya Villamicar 32362","audio_file":"Mya Villamicar 32362 exam.m4a","thread_ts":"1785164063.481579","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":1,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"nova-hilbish-32334","patient":"Nova Hilbish 32334","audio_file":"Nova Hilbish 32334 exam.m4a","thread_ts":"1785163170.849829","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":5,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat rescue story","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"onyx-hedges-32351","patient":"Onyx Hedges 32351","audio_file":"Onyx hedges 32351 exam.m4a","thread_ts":"1785163305.572689","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Cat personality and appearance","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"pig-bolander-32350","patient":"Pig Bolander 32350","audio_file":"Pig bolander 32350 exam.m4a","thread_ts":"1785163874.258679","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Client fears about anesthesia","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"pluto-brown-31332","patient":"Pluto Brown 31332","audio_file":"Pluto Brown 31332 exam.m4a","thread_ts":"1785164196.470529","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":1,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"poppy-fraizer-30714","patient":"Poppy Fraizer 30714","audio_file":"Poppy Fraizer 30714 hx &exam.m4a","thread_ts":"1785163283.788479","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":5,"heavy_jargon":true,"client_confusion":true,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Weight loss and onion story","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"remi-etherington-31369","patient":"Remi Etherington 31369","audio_file":"Remi Etherington 31369 exam.m4a","thread_ts":"1785163350.611469","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":4,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Client's husband surgery","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"rosie-bittner-17884","patient":"Rosie Bittner 17884","audio_file":"Rosie bittner 17884 exam.m4a","thread_ts":"1785163992.845289","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Balanced","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Previous colleagues and careers","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"sammi-turner-31148","patient":"Sammi Turner 31148","audio_file":"Sammi turner 31148 exam.m4a","thread_ts":"1785164511.063519","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Coffee offer","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"scooter-whistler-26283","patient":"Scooter Whistler 26283","audio_file":"Scooter Whistler 26283 exam.m4a","thread_ts":"1785163260.471089","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Client's budget and medical bills","times_vet_left_room":3,"staff_delegation":true,"checkout_routing":"In-Room Checkout","truncated":false},{"visit_id":"scruffy-brown-22527","patient":"Scruffy Brown 22527","audio_file":"Scruffy Brown 22527 exam.m4a","thread_ts":"1785164106.521049","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":5,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":null,"times_vet_left_room":1,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"sophia-sutula-26075","patient":"Sophia Sutula 26075","audio_file":"Sophia Sutula 26075 exam.m4a","thread_ts":"1785163400.426609","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":8,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Weight loss praise","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"sophie-riddle-29247","patient":"Sophie Riddle 29247","audio_file":"Sophie riddle hx exam 29247.m4a","thread_ts":"1785164085.931379","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Necklace and jewelry","times_vet_left_room":1,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"stella-briggs","patient":"Stella Briggs","audio_file":"Stella Briggs exam.m4a","thread_ts":"1785163149.137979","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":3,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Farm boy joke","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"In-Room Checkout","truncated":false},{"visit_id":"stella-burns-27847","patient":"Stella Burns 27847","audio_file":"Stella Burns 27847 exam.m4a","thread_ts":"1785163809.517099","intensity":"High","intensity_raw":"High","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Cat temperament and life history","times_vet_left_room":0,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"susie-coale-31083","patient":"Susie Coale 31083","audio_file":"Susie Coale 31083 exam.m4a","thread_ts":"1785163514.729729","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":5,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Client's shoes","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Not Discussed","truncated":false},{"visit_id":"toby-johnson-23758","patient":"Toby Johnson 23758","audio_file":"Toby Johnson  23758 hx and exam.m4a","thread_ts":"1785163217.477689","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Balanced","client_questions":9,"heavy_jargon":true,"client_confusion":false,"small_talk_impact":"Noticeable Delay","small_talk_topic":"Dog food pricing","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"tula-bogus-17459","patient":"Tula Bogus 17459","audio_file":"Tula bogus 17459 exam.m4a","thread_ts":"1785164219.035219","intensity":"Medium","intensity_raw":"Medium","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":6,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Pet grooming and bathing","times_vet_left_room":1,"staff_delegation":true,"checkout_routing":"Directed to Front Desk","truncated":false},{"visit_id":"willa-jean-brown-22526","patient":"Willa Jean Brown 22526","audio_file":"Willa Jean Brown 22526 exam.m4a","thread_ts":"1785164150.105679","intensity":"Low","intensity_raw":"Low (Routine)","conversation_dominance":"Vet Dominated (Lecturing)","client_questions":2,"heavy_jargon":false,"client_confusion":false,"small_talk_impact":"Minimal","small_talk_topic":"Prior vaccine side effects","times_vet_left_room":0,"staff_delegation":false,"checkout_routing":"Not Discussed","truncated":false}]};
+const ALL = DATA.visits;
+let filterInt = 'all';
+
+const tip = document.getElementById('tip');
+function bindTip(el, html){
+  el.addEventListener('mouseenter', () => { tip.innerHTML = html; tip.style.opacity = 1; });
+  el.addEventListener('mousemove', e => {
+    const p = 14; let x = e.clientX + p, y = e.clientY + p;
+    const r = tip.getBoundingClientRect();
+    if (x + r.width > innerWidth - 8) x = e.clientX - r.width - p;
+    if (y + r.height > innerHeight - 8) y = e.clientY - r.height - p;
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  });
+  el.addEventListener('mouseleave', () => { tip.style.opacity = 0; });
+}
+const avg = a => a.length ? (a.reduce((x,y)=>x+y,0)/a.length) : 0;
+function visits(){ return filterInt === 'all' ? ALL : ALL.filter(v => v.intensity === filterInt); }
+
+// Single-measure bar: label, count, optional sub-figure and colour.
+const IC = {Low:'var(--neutral)', Medium:'var(--deferred)', High:'var(--flag)'};
+
+function render(){
+  const V = visits();
+  document.body.classList.toggle('filtered', filterInt !== 'all');
+  document.getElementById('fcount').textContent = V.length + ' visits';
+  document.getElementById('filterbanner').innerHTML = filterInt === 'all' ? '' :
+    'Filtered to <b>' + esc(filterInt) + '</b> intensity — ' + V.length + ' of ' + ALL.length +
+    ' visits. Every headline and interpretation on this page states a finding about all ' +
+    ALL.length + ' visits, so they do not describe the charts below while this filter is on.';
+
+  const n = V.length, N = ALL.length;
+  const cnt = (rows, f) => rows.filter(f).length;
+  const noCheckout = cnt(V, v => v.checkout_routing === 'Not Discussed');
+  const lecture = cnt(V, v => v.conversation_dominance !== 'Balanced');
+  const silent = cnt(V, v => v.client_questions === 0);
+  const exitVisits = cnt(V, v => (v.times_vet_left_room || 0) > 0);
+  const exits = V.reduce((s,v) => s + (v.times_vet_left_room || 0), 0);
+  const deleg = cnt(V, v => v.staff_delegation === true);
+  const chat = cnt(V, v => v.small_talk_impact && v.small_talk_impact !== 'Minimal');
+  const confused = cnt(V, v => v.client_confusion === true);
+
+  const tiles = [
+    ['No checkout named', noCheckout, pctNote(noCheckout,n) + ' of visits ended with no routing instruction', 'var(--flag)'],
+    ['Vet left the room', exitVisits, exits + ' exits across ' + pctNote(exitVisits,n) + ' of visits', 'var(--flag)'],
+    ['Silent visits', silent, 'appointments where the client asked nothing at all', 'var(--deferred)'],
+    ['Vet-dominated', lecture, pctNote(lecture,n) + ' of consults ran as a lecture', 'var(--deferred)'],
+    ['Visits analyzed', n, avg(V.map(v => v.client_questions || 0)).toFixed(1) + ' client questions per visit'],
+    ['Delegation used', deleg, pctNote(deleg,n) + ' of visits used support staff'],
+    ['Tangential talk', chat, pctNote(chat,n) + ' had noticeable or significant small talk'],
+    ['Client confusion', confused, pctNote(confused,n) + ' — comprehension is not the bottleneck']
+  ];
+  document.getElementById('tiles').innerHTML = tiles.map(t =>
+    '<div class="tile' + (t[3] ? ' mk' : '') + '"' + (t[3] ? ' style="border-left-color:' + t[3] + '"' : '') + '>' +
+    '<div class="lab">' + t[0] + '</div><div class="val">' + t[1] + '</div><div class="note">' + t[2] + '</div></div>').join('');
+
+  /* --- checkout: a partition of visits; axis held at the full-set size --- */
+  const CO = [['Directed to Front Desk','var(--neutral)'],['Not Discussed','var(--flag)'],['In-Room Checkout','var(--accepted)']];
+  scaleNote('sCheckout', 'Bar length = number of visits, on a fixed 0–' + N + ' scale. Hover for shares.');
+  legend('lCheckout', [{label:'Named handoff', color:'var(--neutral)'},
+                       {label:'No handoff named', color:'var(--flag)'},
+                       {label:'In-room (no queue)', color:'var(--accepted)'}]);
+  barChart('byCheckout', CO.map(([k,c]) => ({label:k, n:cnt(V, v => v.checkout_routing === k), of:n, color:c})),
+    {unit:'visits', domain:N});
+
+  /* --- who is talking --- */
+  scaleNote('sDominance', 'Bar length = number of visits, on a fixed 0–' + N + ' scale.');
+  legend('lDominance', [{label:'One-way consult', color:'var(--deferred)'},
+                        {label:'Both parties talking', color:'var(--accepted)'}]);
+  barChart('byDominance', [
+    {label:'Vet dominated (lecturing)', n:cnt(V, v => v.conversation_dominance !== 'Balanced'), of:n, color:'var(--deferred)'},
+    {label:'Balanced', n:cnt(V, v => v.conversation_dominance === 'Balanced'), of:n, color:'var(--accepted)'}
+  ], {unit:'visits', domain:N});
+
+  /* --- questions: every bin kept, zeros drawn as zero --- */
+  const qmax = Math.max(...ALL.map(v => v.client_questions || 0));
+  const qdom = Math.max(...Array.from({length:qmax+1}, (_,i) => cnt(ALL, v => v.client_questions === i)));
+  scaleNote('sQuestions', 'Bar length = number of visits, on a fixed 0–' + qdom + ' scale. Empty bins are kept and drawn as 0.');
+  legend('lQuestions', [{label:'Client asked nothing', color:'var(--flag)'},
+                        {label:'Client asked at least one question', color:'var(--neutral)'}]);
+  barChart('byQuestions', Array.from({length:qmax+1}, (_,i) => ({
+    label: i === 0 ? 'None' : (i + (i===1?' question':' questions')),
+    n: cnt(V, v => v.client_questions === i), of:n,
+    color: i === 0 ? 'var(--flag)' : 'var(--neutral)'
+  })), {unit:'visits', domain:qdom});
+
+  /* --- room flow: rate first, because the headline is a rate --- */
+  scaleNote('sExitRate', 'Bar length = share of that group, on a fixed 0–100% axis. n at right is the group size.');
+  rateChart('byExitRate', ['Low','Medium','High'].map(k => {
+    const sub = V.filter(v => v.intensity === k);
+    return {label: k === 'Low' ? 'Low (routine)' : (k === 'High' ? 'High (complex)' : 'Medium'),
+            n: sub.filter(v => (v.times_vet_left_room||0) > 0).length, of: sub.length, color: IC[k]};
+  }).filter(g => g.of), {empty:'No visits in this slice.'});
+
+  const emax = Math.max(...ALL.map(v => v.times_vet_left_room || 0));
+  scaleNote('sExits', 'Bar length = number of visits, on a fixed 0–' + N + ' scale.');
+  legend('lExits', [{label:'No exit', color:'var(--accepted)'},
+                    {label:'One or more exits', color:'var(--flag)'}]);
+  barChart('byExits', Array.from({length:emax+1}, (_,i) => ({
+    label: i === 0 ? 'Never left' : (i + (i===1?' exit':' exits')),
+    n: cnt(V, v => (v.times_vet_left_room || 0) === i), of:n,
+    color: i === 0 ? 'var(--accepted)' : 'var(--flag)'
+  })), {unit:'visits', domain:N});
+
+  /* --- delegation: rates on a common axis, then the group sizes --- */
+  const dgY = V.filter(v => v.staff_delegation === true), dgN = V.filter(v => v.staff_delegation === false);
+  scaleNote('sDelegExit', 'Bar length = share of that group, on a fixed 0–100% axis — a different scale from the count charts elsewhere on this page.');
+  rateChart('byDelegExit', [
+    {label:'Delegation used', n: dgY.filter(v => (v.times_vet_left_room||0) > 0).length, of: dgY.length, color:'var(--flag)'},
+    {label:'No delegation',   n: dgN.filter(v => (v.times_vet_left_room||0) > 0).length, of: dgN.length, color:'var(--neutral)'}
+  ].filter(g => g.of), {empty:'No visits in this slice.'});
+  scaleNote('sDelegCheckout', 'Bar length = share of that group, on a fixed 0–100% axis.');
+  rateChart('byDelegCheckout', [
+    {label:'Delegation used', n: dgY.filter(v => v.checkout_routing !== 'Not Discussed').length, of: dgY.length, color:'var(--accepted)'},
+    {label:'No delegation',   n: dgN.filter(v => v.checkout_routing !== 'Not Discussed').length, of: dgN.length, color:'var(--neutral)'}
+  ].filter(g => g.of), {empty:'No visits in this slice.'});
+  scaleNote('sDeleg', 'Bar length = number of visits, on a fixed 0–' + N + ' scale.');
+  barChart('byDelegation', [
+    {label:'Delegation used', n: dgY.length, of:n, color:'var(--neutral)'},
+    {label:'No delegation',   n: dgN.length, of:n, color:'var(--nodata)'}
+  ], {unit:'visits', domain:N});
+
+  /* --- small talk --- */
+  scaleNote('sSmallTalk', 'Bar length = number of visits, on a fixed 0–' + N + ' scale.');
+  legend('lSmallTalk', [{label:'Minimal', color:'var(--neutral)'},
+                        {label:'Noticeable delay', color:'var(--deferred)'},
+                        {label:'Significant delay', color:'var(--flag)'}]);
+  barChart('bySmallTalk', [['Minimal','var(--neutral)'],['Noticeable Delay','var(--deferred)'],['Significant Delay','var(--flag)']]
+    .map(([k,c]) => ({label:k, n:cnt(V, v => v.small_talk_impact === k), of:n, color:c})),
+    {unit:'visits', domain:N});
+
+  /* --- jargon: partition, then the rate within each side --- */
+  scaleNote('sJargon', 'Bar length = number of visits, on a fixed 0–' + N + ' scale.');
+  barChart('byJargon', [
+    {label:'Heavy jargon used', n:cnt(V, v => v.heavy_jargon === true), of:n, color:'var(--deferred)'},
+    {label:'Plain language',    n:cnt(V, v => v.heavy_jargon === false), of:n, color:'var(--neutral)'}
+  ], {unit:'visits', domain:N});
+  scaleNote('sConfusion', 'Bar length = share of that group that showed confusion, on a fixed 0–100% axis. This is a RATE — the panel above it is a count, so the two are not on the same scale.');
+  rateChart('byConfusion', [
+    {label:'After heavy jargon', n:cnt(V, v => v.heavy_jargon === true && v.client_confusion === true),
+     of:cnt(V, v => v.heavy_jargon === true), color:'var(--flag)'},
+    {label:'After plain language', n:cnt(V, v => v.heavy_jargon === false && v.client_confusion === true),
+     of:cnt(V, v => v.heavy_jargon === false), color:'var(--flag)'}
+  ].filter(g => g.of), {empty:'No visits in this slice.'});
+
+  /* --- intensity: deliberately the full set; badge says so in-chart --- */
+  scaleNote('sIntensity', 'Bar length = number of visits, on a fixed 0–' + N +
+    ' scale. This chart is not filtered — it always describes all ' + N + ' visits.');
+  barChart('byIntensity', ['Low','Medium','High'].map(k => ({
+    label: k === 'Low' ? 'Low (routine)' : (k === 'High' ? 'High (complex)' : 'Medium'),
+    n: cnt(ALL, v => v.intensity === k), of: N, color: IC[k]
+  })), {unit:'visits', domain:N});
+
+  /* --- reasons table --- */
+  const reasons = V.filter(v => v.reason_not_scheduled_now);
+  const fbEl = document.getElementById('fbReasons');
+  if (fbEl) fbEl.innerHTML = reasons.length
+    ? reasons.map(v => '<tr><td style="width:33%"><span class="tag">' + esc(v.patient) + '</span></td><td class="quote">' + esc(v.reason_not_scheduled_now) + '</td></tr>').join('')
+    : '<tr><td class="quote">No stated reasons in this slice.</td></tr>';
+
+  /* --- roster --- */
+  const friction = v => (v.checkout_routing === 'Not Discussed' ? 1 : 0) +
+                        ((v.times_vet_left_room || 0) > 0 ? 1 : 0) +
+                        (v.client_questions === 0 ? 1 : 0);
+  const silentUnrouted = v => (v.client_questions === 0 && v.checkout_routing === 'Not Discussed') ? 1 : 0;
+  const roster = [...V].sort((a,b) => friction(b) - friction(a) ||
+    silentUnrouted(b) - silentUnrouted(a) ||
+    (b.times_vet_left_room||0) - (a.times_vet_left_room||0) || a.patient.localeCompare(b.patient));
+  const f2 = roster.filter(v => friction(v) >= 2).length;
+  document.getElementById('rosterDesc').textContent =
+    'All ' + V.length + ' visits, ordered by the Friction column — how many of the three structural ' +
+    'problems each visit carries (no checkout named, vet left the room, no client questions). ' +
+    f2 + ' visits carry two or more; within a tier, visits that are both silent and unrouted sort first.';
+  const mute = s => '<span style="color:var(--muted)">' + s + '</span>';
+  document.getElementById('rosterTable').innerHTML = roster.map(v => {
+    const f = friction(v);
+    return '<tr><td class="n"' + (f >= 2 ? ' style="color:var(--flag)"' : (f === 0 ? ' style="color:var(--muted);font-weight:400"' : '')) + '>' + f + '</td>' +
+    '<td style="color:var(--ink);font-weight:600">' + esc(v.patient) + '</td>' +
+    '<td>' + esc(v.intensity) + '</td>' +
+    '<td>' + (v.conversation_dominance === 'Balanced' ? mute('Balanced') : 'Lecturing') + '</td>' +
+    '<td class="n"' + (v.client_questions === 0 ? ' style="color:var(--flag)"' : ' style="color:var(--muted);font-weight:400"') + '>' + v.client_questions + '</td>' +
+    '<td class="n"' + ((v.times_vet_left_room||0) > 0 ? ' style="color:var(--flag)"' : ' style="color:var(--muted);font-weight:400"') + '>' + (v.times_vet_left_room || 0) + '</td>' +
+    '<td>' + (v.staff_delegation ? mute('yes') : 'no') + '</td>' +
+    '<td>' + (v.checkout_routing === 'Not Discussed'
+        ? '<span style="color:var(--flag);font-weight:600">not named</span>'
+        : mute(v.checkout_routing)) + '</td></tr>';
+  }).join('');
+}
+
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+  filterInt = b.dataset.v; render();
+}));
+const tb = document.getElementById('themebtn');
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  tb.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+}
+// The printed edition asserts "all 64 visits, no filter applied" — make that true
+// by clearing any active filter before the print snapshot is taken.
+bindPrintReset(() => {
+  if (filterInt !== 'all'){
+    filterInt = 'all';
+    document.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', String(o.dataset.v === 'all')));
+    render();
+  }
+});
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+tb.addEventListener('click', () =>
+  setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
+render();
+</script>
+
+</body>
+</html>
